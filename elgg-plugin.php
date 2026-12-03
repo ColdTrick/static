@@ -13,7 +13,7 @@ require_once(dirname(__FILE__) . '/lib/functions.php');
 
 return [
 	'plugin' => [
-		'version' => '15.0.4',
+		'version' => '15.0.5',
 	],
 	'bootstrap' => Bootstrap::class,
 	'settings' => [
