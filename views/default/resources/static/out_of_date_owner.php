@@ -1,7 +1,6 @@
 <?php
 
-use Elgg\Database\Clauses\OrderByClause;
-use Elgg\Database\Clauses\WhereClause;
+use ColdTrick\StaticPages\Database\LastEditorClause;
 use Elgg\Exceptions\Http\PageNotFoundException;
 use Elgg\Values;
 
@@ -16,33 +15,19 @@ elgg_push_collection_breadcrumbs('object', \StaticPage::SUBTYPE);
 $title_text = elgg_echo('static:out_of_date:owner:title', [$page_owner->getDisplayName()]);
 
 $body = elgg_call(ELGG_IGNORE_ACCESS, function() use ($page_owner) {
-	$dbprefix = elgg_get_config('dbprefix');
 	$days = (int) elgg_get_plugin_setting('out_of_date_days', 'static');
 
 	return elgg_list_entities([
 		'type' => 'object',
-		'subtype' => StaticPage::SUBTYPE,
+		'subtype' => \StaticPage::SUBTYPE,
 		'updated_before' => Values::normalizeTime("-{$days} days"),
 		'wheres' => [
-			new WhereClause("e.guid IN (
-				SELECT revs.entity_guid
-				FROM (
-					SELECT *
-					FROM {$dbprefix}annotations a
-					JOIN (
-						SELECT entity_guid AS e_guid, MAX(time_created) AS max_time
-		                FROM {$dbprefix}annotations
-		                WHERE name = 'static_revision'
-		                GROUP BY entity_guid
-					) AS b ON (
-	            		a.entity_guid = b.e_guid
-						AND a.time_created = b.max_time
-					)
-					WHERE a.owner_guid = {$page_owner->guid}
-				) revs
-			)"),
+			new LastEditorClause($page_owner),
 		],
-		'order_by' => new OrderByClause('e.time_updated', 'DESC'),
+		'sort_by' => [
+			'property' => 'time_updated',
+			'direction' => 'DESC',
+		],
 		'no_results' => elgg_echo('static:out_of_date:none'),
 	]);
 });

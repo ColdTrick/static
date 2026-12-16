@@ -1,6 +1,5 @@
 <?php
 
-use Elgg\Database\Clauses\OrderByClause;
 use Elgg\Exceptions\Http\PageNotFoundException;
 use Elgg\Values;
 
@@ -37,7 +36,10 @@ $body .= elgg_list_entities([
 	'subtype' => \StaticPage::SUBTYPE,
 	'container_guid' => $include_groups ? ELGG_ENTITIES_ANY_VALUE : elgg_get_site_entity()->guid,
 	'updated_before' => Values::normalizeTime("-{$days} days"),
-	'order_by' => new OrderByClause('e.time_updated', 'DESC'),
+	'sort_by' => [
+		'property' => 'time_updated',
+		'direction' => 'DESC',
+	],
 	'no_results' => elgg_echo('static:out_of_date:none'),
 ]);
 

@@ -2,8 +2,6 @@
 
 namespace ColdTrick\StaticPages;
 
-use Elgg\Database\Clauses\OrderByClause;
-
 /**
  * Cron
  */
@@ -36,7 +34,10 @@ class Cron {
 				'limit' => false,
 				'updated_before' => $compare_ts,
 				'updated_after' => $compare_ts - (24 * 60 * 60),
-				'order_by' => new OrderByClause('e.time_updated', 'DESC'),
+				'sort_by' => [
+					'property' => 'time_updated',
+					'direction' => 'DESC',
+				],
 				'batch' => true,
 			];
 			

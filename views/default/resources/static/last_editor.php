@@ -3,9 +3,7 @@
  * Show a list of static pages the user is the last editor of
  */
 
-use Elgg\Database\QueryBuilder;
-use Elgg\Database\Clauses\WhereClause;
-use Elgg\Database\Clauses\OrderByClause;
+use ColdTrick\StaticPages\Database\LastEditorClause;
 
 $page_owner = elgg_get_page_owner_entity();
 
@@ -18,31 +16,11 @@ $body = elgg_call(ELGG_IGNORE_ACCESS, function() use ($page_owner) {
 		'type' => 'object',
 		'subtype' => \StaticPage::SUBTYPE,
 		'wheres' => [
-			function (QueryBuilder $qb, $main_alias) use ($page_owner) {
-				$where = new WhereClause("{$main_alias}.guid IN (
-					SELECT revs.entity_guid
-					FROM (
-						SELECT a.*
-						FROM {$qb->prefix('annotations')} a
-						JOIN (
-							SELECT entity_guid, max(time_created) as max_time
-							FROM {$qb->prefix('annotations')}
-							WHERE name = {$qb->param('static_revision', ELGG_VALUE_STRING)}
-							GROUP BY entity_guid
-						) AS r ON (
-		            		a.entity_guid = r.entity_guid
-							AND a.time_created = r.max_time
-						)
-						WHERE a.name = {$qb->param('static_revision', ELGG_VALUE_STRING)}
-					) revs
-					WHERE revs.owner_guid = {$qb->param($page_owner->guid, ELGG_VALUE_GUID)}
-				)");
-				
-				return $where->prepare($qb, $main_alias);
-			},
+			new LastEditorClause($page_owner),
 		],
-		'order_by' => [
-			new OrderByClause('e.time_updated', 'DESC'),
+		'sort_by' => [
+			'property' => 'time_updated',
+			'direction' => 'DESC',
 		],
 		'no_results' => elgg_echo('static:admin:empty'),
 	]);
