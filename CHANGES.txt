@@ -1,6 +1,10 @@
 Version history
 ===============
 
+15.0.6 (2026-12-17):
+
+- fixed: last editor query performance
+
 15.0.5 (2026-12-03):
 
 - several small chores/fixes
